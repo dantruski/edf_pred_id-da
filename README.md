@@ -22,15 +22,15 @@ pip install -r requirements.txt
 Le fichier .env contient vos accès personnels et ne sera jamais "pushé" sur GitHub.
 
 Copiez le modèle : ```bash
-cp .env.example .env
-```
+cp .env.example .env 
+``` 
 
 Ouvrez .env et remplissez votre clé API ENTSO-E :
 ```python
 MY_LIB_API_KEY=votre_cle_ici
 DEFAULT_COUNTRY=FR
-RAW_DATA_PATH=./data/raw/
-```
+RAW_DATA_PATH=./data/raw
+``` 
 
 ### 3. 2. Comment ajouter un Modèle (POO)
 Chaque modèle doit être une classe Python située dans src/models/. Respectez la structure suivante pour assurer la compatibilité.
