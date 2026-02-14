@@ -1,0 +1,17 @@
+# --- DATA MANIPULATION & VIZ ---
+pandas
+numpy
+matplotlib
+scipy
+
+# --- API ENTSO-E ---
+entsoe-py
+python-dotenv
+
+# --- MODELS & STATISTICS ---
+statsmodels
+scikit-learn
+
+# --- OPTIONAL (Pour les Notebooks) ---
+jupyter
+ipykernel
