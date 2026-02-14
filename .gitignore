@@ -205,3 +205,36 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# =================================================================
+# SPÉCIFIQUE AU PROJET DE FORECAST
+# =================================================================
+
+# Dossiers de données (on ignore tout sauf les fichiers .gitkeep)
+data/
+!data/**/.gitkeep
+# SAUF les CSV spécifiques que tu veux partager avec l'équipe
+!data/processed/da_prices.csv
+!data/processed/DE_IDC_ID3.parquet
+!data/processed/DE_IDC_IDFull.parquet
+!data/processed/final_features.csv
+!data/processed/FR_IDC_ID3.parquet
+!data/processed/FR_IDC_IDFull.parquet
+
+
+# Résultats de modèles et prédictions
+results/
+!results/**/.gitkeep
+
+# Graphiques et visualisations générés
+figures/
+!figures/**/.gitkeep
+
+# Fichiers de données volumineux spécifiques (si hors dossiers ci-dessus)
+*.csv
+*.parquet
+*.nc
+*.pkl
+
+.DS_Store
+
