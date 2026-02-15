@@ -4,16 +4,11 @@
 Encadrant: Jérôme Roche (EDF R&D)
 
 Auteurs:
-Camille Legrée-Hagbarth 
-
-Axel Costechareyre
-
-Teiki Heinis
-
-Daniel Truskinovsky
+Camille Legrée-Hagbarth, Axel Costechareyre, Teiki Heinis, Daniel Truskinovsky
 
 ### 1. Installation des dépendances
 Une fois le repo cloné, installez les bibliothèques nécessaires :
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -21,11 +16,15 @@ pip install -r requirements.txt
 ### 2. Configuration du fichier .env (Sécurité)
 Le fichier .env contient vos accès personnels et ne sera jamais "pushé" sur GitHub.
 
-Copiez le modèle : ```bash
+Créez une copie du modèle suivant.
+
+```bash
 cp .env.example .env 
 ``` 
 
+
 Ouvrez .env et remplissez votre clé API ENTSO-E :
+
 ```python
 MY_LIB_API_KEY=votre_cle_ici
 DEFAULT_COUNTRY=FR
