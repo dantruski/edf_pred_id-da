@@ -57,6 +57,12 @@ def VWA_process(data : pd.DataFrame, output_file : str) -> None:
         
     res = []
     
+    data["select_t0"] = (pd.Timedelta(hours=3, minutes=15) >= diff) & (diff >= pd.Timedelta(hours=3))
+
+    # 4. Calculate both metrics
+    res_t0 = get_vwap(data[data["select_t0"]], "vwa_t0")
+    res.append(res_t0)
+
     # 3. Iterate through the windows
     for i in range(len(deltas) - 1):
         # Define the window boundaries
