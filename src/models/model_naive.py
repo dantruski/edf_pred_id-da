@@ -19,7 +19,6 @@ class NaiveForecast:
         self.D = np.timedelta64(D, 'D')
         self.history_dates = None
         self.history_dif = None
-        self.temp_idx = None
 
     def fit(self, history):
         """
@@ -59,7 +58,6 @@ class NaiveForecast:
         nb_row, nb_col = current.shape
         # Tirage aléatoire avec remise (n_samples)
         idx = np.random.randint(0, nb_row, size = n_samples)
-        self.temp_idx = idx
         # Advanced indexing pour obtenir (n_samples, nb_col)
         return current[idx]
 
@@ -93,4 +91,4 @@ class NaiveForecast:
         # vwa_t1 = vwa_t0 + diff1, vwa_t2 = vwa_t1 + diff2, etc.
         final_scenarios = np.cumsum(res, axis=1)
 
-        return final_scenarios.transpose(2,0,1)
+        return final_scenarios[:,1:,:]
