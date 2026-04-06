@@ -1,21 +1,38 @@
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 from sklearn.linear_model import Lasso, QuantileRegressor
 from scipy.stats import norm
+from tqdm import tqdm # Optional, but highly recommended for tracking 99 QRs
+import joblib
+from pathlib import Path
 
-# EXEMPLE
+# EXEMPLE:
 # col = ['vwa_t1', 'vwa_t2', 'vwa_t3', 'vwa_t4', 'vwa_t5', 'vwa_t6','vwa_t7', 'vwa_t8']
-# forecaster = CopulaTrajectoryForecast(columns= col )
 # vwa = pd.read_csv("data/processed/vwa.csv", index_col=0, parse_dates=True)
-# input_features = pd.read_csv("data/processed/final_features1.csv", index_col=0, parse_dates=True)
-# forecaster.fit_lasso(input_features.iloc[:,3:],vwa, max_iterations=500)
-# forecaster.fit_quantiles(input_features.iloc[:500,3:],vwa.iloc[:500,:])
-# forecaster.fit_copula(input_features.iloc[:500,3:],vwa.iloc[:500,:])
-# forecaster.predict(input_features.iloc[:500,3:].dropna())
+# vwa = vwa[['vwa_t0'] + col]         # JE LAISSE vwa_t0 DANS VWA
+# input_features = pd.read_csv("data/processed/final_features1.csv", index_col=0, parse_dates=True).drop(columns=['id3', 'spread'])
+
+# #Séparation des test et train; on garde les rows avec des NaN pour le train
+# vwa_train = vwa.loc[:'2025-01-01']
+# input_features_train = input_features.loc[:'2025-01-01']
+
+# vwa_test = vwa.loc['2025-01-01':]
+# input_features_test = input_features.loc['2025-01-01':]
+
+# #on enlèves les row où il y a des NaN que ce soit pour la target (vwa) ou pour les inputs (input_features)
+# combined = pd.concat([input_features_test, vwa_test], axis=1).dropna()
+# input_features_test = combined.drop(columns=col)
+# vwa_test = combined[['vwa_t0'] + col]
 
 
+# print(f"Nombre de row pour le train set : {len(vwa_train)}")
+# print(f"Nombre de row pour le test set : {len(vwa_test)}")
 
+# forecaster = CopulaTrajectoryForecast(columns = col)
+# forecaster.fit_lasso(input_features_train,vwa_train)
+# forecaster.fit_quantiles(input_features_train,vwa_train)
+# forecaster.fit_copula(input_features_train,vwa_train)
+# forecaster.save("LQC_2024_trained.joblib")
 
 
 
@@ -170,3 +187,23 @@ class CopulaTrajectoryForecast:
                 final_scenarios[i, c_idx, :] = sampled_prices
                 
         return final_scenarios
+    
+    def save(self, filepath):
+        joblib.dump(self, filepath)
+        print(f"Model successfully saved to {filepath}")
+    
+    @staticmethod
+    def load(filepath):
+        """
+        Loads a model instance from a file.
+        Args:
+            filepath: str or Path
+        Returns:
+            CopulaTrajectoryForecast instance
+        """
+        if not Path(filepath).exists():
+            raise FileNotFoundError(f"No model found at {filepath}")
+        
+        model = joblib.load(filepath)
+        print(f"Model loaded successfully from {filepath}")
+        return model
