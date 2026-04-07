@@ -41,7 +41,7 @@ def id3_process(data: pd.DataFrame, output_file: str) -> None:
 
     return None
 
-def VWA_process(data : pd.DataFrame, output_file : str) -> None:
+def VWA_process_10(data : pd.DataFrame, output_file : str) -> None:
     if os.path.exists(output_file):
          return None
     
@@ -54,6 +54,49 @@ def VWA_process(data : pd.DataFrame, output_file : str) -> None:
     deltas = [175, 165]
     for _ in range(9):
         deltas.append(deltas[-1] - 15)
+        
+    res = []
+    
+    data["select_t0"] = (pd.Timedelta(hours=3, minutes=15) >= diff) & (diff >= pd.Timedelta(hours=3))
+
+    # 4. Calculate both metrics
+    res_t0 = get_vwap(data[data["select_t0"]], "vwa_t0")
+    res.append(res_t0)
+
+    # 3. Iterate through the windows
+    for i in range(len(deltas) - 1):
+        # Define the window boundaries
+        upper = pd.Timedelta(minutes=deltas[i])
+        lower = pd.Timedelta(minutes=deltas[i+1])
+        
+        # Select data within this specific 15-minute slice
+        mask = (diff < upper) & (diff >= lower)
+        
+        # Calculate VWAP using your existing function
+        # Each call returns a DF indexed by 'deliverystart'
+        df_slice = get_vwap(data[mask], f"vwa_t{i+1}")
+        res.append(df_slice)
+    
+    # 4. Combine all slices side-by-side
+    # axis=1 aligns them on the 'deliverystart' index
+    final_res = pd.concat(res, axis=1, join='outer').sort_index().reset_index()
+
+    # 5. Save results
+    final_res.to_csv(output_file, index=False)
+
+    return None
+
+def VWA_process_4(data : pd.DataFrame, output_file : str) -> None:
+    if os.path.exists(output_file):
+         return None
+    
+    # 1. Prepare PV and Time Difference
+    data["PV"] = data["price"] * data["volume"]
+    diff = data["deliverystart"] - data["executiontime"]
+    
+    # 2. Build the deltas: [175, 165, 150, ..., 30]
+    # Starting at 175 (Serafin et al. 2022)
+    deltas = [175, 150,120,90,60]
         
     res = []
     
@@ -198,7 +241,9 @@ if __name__ == "__main__":
     id3_process(df, "data/raw/id3.csv")
 
     # 5. calcule les VWA  t1 -> t10 (Serafin et al. 2022) et les stockent dans un csv
-    VWA_process(df,"data/processed/vwa.csv" )
+    VWA_process_10(df,"data/processed/vwa_10.csv" )
+
+    VWA_process_4(df,"data/processed/vwa_4.csv" )
 
     # 6. S'il n'y a pas les données, télécharge les prix da, forecast  wind solar et load, ainsi que vrai valeur.
     download("data/raw",country=country)
