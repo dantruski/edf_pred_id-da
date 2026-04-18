@@ -13,7 +13,7 @@ import pandas as pd
 import tensorflow as tf
 import tensorflow_probability as tfp
 from sklearn.preprocessing import RobustScaler
-import json, pickle
+import json, joblib
 from pathlib import Path
 
 tfd = tfp.distributions
@@ -291,11 +291,16 @@ class GaussianRegressionNN:
         self._model.save(str(path / "keras_model.keras"))
 
         # 2. Scalers
-        with open(path / "scalers.pkl", "wb") as f:
-            pickle.dump({
-                "x_scaler": self.x_scaler,
-                "y_scaler": self.y_scaler,
-            }, f)
+
+        joblib.dump({
+
+            "x_scaler": self.x_scaler,
+
+            "y_scaler": self.y_scaler,
+
+        }, path / "scalers.joblib")
+
+
 
         # 3. Config
         col_ser = (self.col.tolist()
@@ -329,8 +334,10 @@ class GaussianRegressionNN:
         self.n_target = cfg["n_target"]
         self.n_input  = cfg["n_input"]
 
-        with open(path / "scalers.pkl", "rb") as f:
-            scalers = pickle.load(f)
+
+
+        scalers = joblib.load(path / "scalers.joblib")
+
         self.x_scaler = scalers["x_scaler"]
         self.y_scaler = scalers["y_scaler"]
 
@@ -338,5 +345,6 @@ class GaussianRegressionNN:
 
         self._fitted = True
         print(f"Model loaded from {path}")
+     
 
 
