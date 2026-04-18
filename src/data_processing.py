@@ -208,6 +208,12 @@ def process(source : str, outputsources:str,output_file: str) -> None:
          full_df[f"load_realized_lag{i}"] = full_df[f"load_realized"].shift(i)
          select_var.append(f"load_realized_lag{i}")
     
+    full_df["sin_hour"] = np.sin(2 * np.pi * full_df.index.hour / 24)
+    full_df["cos_hour"] = np.cos(2 * np.pi * full_df.index.hour / 24)
+    full_df["sin_dayofyear"] = np.sin(2 * np.pi * full_df.index.dayofyear / 365)
+    full_df["cos_dayofyear"] = np.cos(2 * np.pi * full_df.index.dayofyear / 365)
+    select_var += ["sin_hour", "cos_hour","sin_dayofyear", "cos_dayofyear"]
+
     full_df.to_csv(source + "/all_externals.csv")
     full_df[select_var].to_csv(outputsources + "/"+output_file)
     
