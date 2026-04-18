@@ -3,8 +3,9 @@ import torch.nn as nn
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import RobustScaler
+from pathlib import Path
 from typing import List, Optional
-
+import joblib
 
 # ── Model components ─────────────────────────────────────────────────────────
 
@@ -313,3 +314,81 @@ class ConditionalFlowEstimator:
         with torch.no_grad():
             lp = self.model.log_prob(y_tensor, x_tensor)
         return lp.numpy()
+    
+        # ── persistence ──────────────────────────────────────────────────────
+ 
+    def save(self, path: str | Path) -> None:
+        """
+        Save the estimator (model weights, scalers, metadata) to a file.
+ 
+        Parameters
+        ----------
+        path : str or Path
+            Destination file path (e.g. ``"my_model.joblib"``).
+        """
+        if self.model is None:
+            raise RuntimeError("Model has not been trained yet. Call .train(X, Y) first.")
+ 
+        state = {
+            # model architecture params
+            "select_columns": self.select_columns,
+            "scale_x": self.scale_x,
+            "scale_y": self.scale_y,
+            "n_layers": self.n_layers,
+            "hidden_size": self.hidden_size,
+            "target_columns": self.target_columns,
+            # model weights (moved to CPU numpy for portability)
+            "model_state_dict": {
+                k: v.cpu().numpy() for k, v in self.model.state_dict().items()
+            },
+            "target_dim": self.model.target_dim,
+            "context_dim": len(self.select_columns),
+            # scalers
+            "x_scaler": self.x_scaler,
+            "y_scaler": self.y_scaler,
+        }
+        joblib.dump(state, path, compress=3)
+ 
+    @classmethod
+    def load(cls, path: str | Path) -> "ConditionalFlowEstimator":
+        """
+        Load a previously saved estimator.
+ 
+        Parameters
+        ----------
+        path : str or Path
+            Path to the saved file.
+ 
+        Returns
+        -------
+        ConditionalFlowEstimator
+            Ready-to-use estimator (can sample, compute log_prob, or
+            fine-tune with another ``.train()`` call).
+        """
+        state = joblib.load(path)
+ 
+        est = cls(
+            select_columns=state["select_columns"],
+            scale_x=state["scale_x"],
+            scale_y=state["scale_y"],
+            n_layers=state["n_layers"],
+            hidden_size=state["hidden_size"],
+        )
+        est.target_columns = state["target_columns"]
+        est.x_scaler = state["x_scaler"]
+        est.y_scaler = state["y_scaler"]
+ 
+        est.model = ConditionalRealNVP(
+            target_dim=state["target_dim"],
+            context_dim=state["context_dim"],
+            n_layers=state["n_layers"],
+        )
+        # Convert numpy arrays back to tensors
+        model_state = {
+            k: torch.from_numpy(v) if isinstance(v, np.ndarray) else v
+            for k, v in state["model_state_dict"].items()
+        }
+        est.model.load_state_dict(model_state)
+        est.model.eval()
+ 
+        return est
