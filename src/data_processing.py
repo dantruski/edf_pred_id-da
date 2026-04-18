@@ -184,7 +184,7 @@ def process(source : str, outputsources:str,output_file: str) -> None:
     da = pd.read_csv(os.path.join(source, "da.csv"), index_col=0, parse_dates=True)
     external = pd.read_csv(os.path.join(source, "external.csv"), index_col=0, parse_dates=True)
     full_df = id3.join([da, external], how='outer')
-    select_var = ["id3","da","spread","vwa_t0"]
+    select_var = ["id3","da","spread","vwa_t0","solar_forecast","wind_forecast","load_forecast"]
 
 
     full_df['spread'] = full_df['id3']- full_df['da']
@@ -193,6 +193,7 @@ def process(source : str, outputsources:str,output_file: str) -> None:
          select_var.append(f"id3_lag{i}")
     for i in range(24):
          full_df[f"da_lag{i+1}"] = full_df['da'].shift(i+1)
+         select_var.append(f"da_lag{i+1}")
          full_df[f"solar_forecast_lag{i+1}"] = full_df[f"solar_forecast"].shift(i+1)
          select_var.append(f"solar_forecast_lag{i+1}")
          full_df[f"wind_forecast_lag{i+1}"] = full_df[f"wind_forecast"].shift(i+1)
@@ -214,7 +215,7 @@ def process(source : str, outputsources:str,output_file: str) -> None:
 
 if __name__ == "__main__":
     # 1. Define your folders
-    repertoires = ['./data/raw/IJ_2024', './data/raw/IJ_2025']
+    repertoires = ['./data/raw/IJ_2023','./data/raw/IJ_2024', './data/raw/IJ_2025']
 
     # 2. Find all CSV files in those folders
     all_files = []
@@ -226,7 +227,7 @@ if __name__ == "__main__":
 
     # 3. Read and combine
     # Using a list comprehension to read each file and pd.concat to join them
-    df = pd.concat((pd.read_csv(f) for f in all_files), ignore_index=True)
+    df = pd.concat((pd.read_csv(f,sep=";") for f in all_files), ignore_index=True)
     df["executiontime"] = pd.to_datetime(
         df["executiontime"],
         errors="coerce",
