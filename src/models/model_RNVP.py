@@ -27,13 +27,14 @@ class ConditionalConditionerNetwork(nn.Module):
 
 
 class ConditionalAffineCouplingLayer(nn.Module):
-    def __init__(self, input_dim: int, context_dim: int, mask: torch.Tensor):
+    def __init__(self, input_dim: int, context_dim: int, mask: torch.Tensor, hidden_size: int = 4):
         super().__init__()
         self.register_buffer("mask", mask)
         fixed_dim = int(mask.sum().item())
         transformed_dim = input_dim - fixed_dim
         self.conditioner = ConditionalConditionerNetwork(
-            context_dim=context_dim, input_dim=fixed_dim, output_dim=transformed_dim
+            context_dim=context_dim, input_dim=fixed_dim, output_dim=transformed_dim,
+            hidden_size=hidden_size,
         )
 
     def forward(self, y: torch.Tensor, x: torch.Tensor):
@@ -60,17 +61,21 @@ class ConditionalAffineCouplingLayer(nn.Module):
 
 
 class ConditionalRealNVP(nn.Module):
-    def __init__(self, target_dim: int, context_dim: int, n_layers: int = 4):
+    def __init__(self, target_dim: int, context_dim: int, n_layers: int = 4, hidden_size: int = 4):
         super().__init__()
         self.target_dim = target_dim
+        self.n_layers = n_layers
+        self.hidden_size = hidden_size
         self.layers = nn.ModuleList()
         for i in range(n_layers):
             mask = torch.zeros(target_dim)
             if i % 2 == 0:
-                mask[: target_dim // 2] = 1
+                mask[0::2] = 1
             else:
-                mask[target_dim // 2 :] = 1
-            self.layers.append(ConditionalAffineCouplingLayer(target_dim, context_dim, mask))
+                mask[1::2] = 1
+            self.layers.append(
+                ConditionalAffineCouplingLayer(target_dim, context_dim, mask, hidden_size=hidden_size)
+            )
         self.register_buffer("base_mean", torch.zeros(target_dim))
         self.register_buffer("base_std", torch.ones(target_dim))
 
@@ -209,7 +214,11 @@ class ConditionalFlowEstimator:
         batch_size = kwargs.get("batch_size", 64)
         verbose = kwargs.get("verbose", True)
         print_every = kwargs.get("print_every", 100)
+        # Architecture overrides only apply on the first call (when the
+        # model is built). Ignored on fine-tuning calls because you can't
+        # change the number of layers of an already-trained network.
         n_layers = kwargs.get("n_layers", self.n_layers)
+        hidden_size = kwargs.get("hidden_size", self.hidden_size)
 
         self.target_columns = list(Y.columns)
 
@@ -224,8 +233,14 @@ class ConditionalFlowEstimator:
 
         # Build model only on the first call; reuse for fine-tuning
         if self.model is None:
+            # Persist the architecture actually used so save()/load() is accurate
+            self.n_layers = n_layers
+            self.hidden_size = hidden_size
             self.model = ConditionalRealNVP(
-                target_dim=n_target, context_dim=n_input, n_layers=n_layers
+                target_dim=n_target,
+                context_dim=n_input,
+                n_layers=n_layers,
+                hidden_size=hidden_size,
             )
 
         # Fresh optimiser each call so lr override takes effect
@@ -382,6 +397,7 @@ class ConditionalFlowEstimator:
             target_dim=state["target_dim"],
             context_dim=state["context_dim"],
             n_layers=state["n_layers"],
+            hidden_size=state["hidden_size"],
         )
         # Convert numpy arrays back to tensors
         model_state = {
