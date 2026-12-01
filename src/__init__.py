@@ -1,12 +1,26 @@
-from .data_fetcher import get_client
-from .metrics import crps_ensemble, energy_score, variogram_score, mae, rmse
+# Import des composants depuis lasso_bootstrap.py avec TES vrais noms de fonctions
+from ..lasso_bootstrap import (
+    prepare_features, 
+    get_lasso_point_forecast, 
+    generate_bootstrap_scenarios
+)
 
-# Optionnel : définir ce qui est exporté lors d'un "from src import *"
+# Import des métriques (assure-toi que ces noms existent dans metrics.py)
+from .metrics import (
+    energy_score, 
+    variogram_score, 
+    crps,
+    mae,
+    mse,
+    rmse
+)
+
+# Définition de ce qui est exporté pour "from src import *"
 __all__ = [
-    'get_client',
-    'crps',
+    'prepare_features',
+    'get_lasso_point_forecast',
+    'generate_bootstrap_scenarios',
     'energy_score',
     'variogram_score',
-    'mae',
-    'rmse'
+    'crps_ensemble'
 ]
