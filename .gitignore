@@ -238,3 +238,9 @@ figures/
 
 .DS_Store
 
+
+# Notebooks contenant une ancienne clé API ENTSO-E (révoquée) : conservés en local uniquement
+entsoe-data-analysis.ipynb
+explo_api.ipynb
+final_input_dataset.ipynb
+regressors.ipynb
