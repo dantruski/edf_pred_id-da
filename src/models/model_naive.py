@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 # Définit une classe NaiveForecast qui implémente les forecast Naif de "Ensemble Forecasting for Intraday Electricity Prices: Simulating Trajectories" qui est un bootstrap
 # des trajectoires de prix pour des produit de même heures sur les D dernier jours.
@@ -20,12 +21,13 @@ class NaiveForecast:
         self.history_dates = None
         self.history_dif = None
 
-    def fit(self, history):
+    def fit(self, vwa_t0,Y):
         """
         history: pd.DataFrame avec colonnes vwa_t0...vwa_tn
         """
         # On calcule les différences (n_rows, n_cols - 1)
         # On convertit en numpy et on nettoie les NaNs immédiatement
+        history = pd.concat([vwa_t0,Y],axis=1)
         h_values = history.values
         self.history_dates = history.index.to_numpy()
         

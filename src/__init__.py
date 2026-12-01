@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Import des composants depuis lasso_bootstrap.py avec TES vrais noms de fonctions
 from ..lasso_bootstrap import (
     prepare_features, 
@@ -24,3 +25,17 @@ __all__ = [
     'variogram_score',
     'crps_ensemble'
 ]
+=======
+# from .data_fetcher import get_client
+# from .metrics import crps_ensemble, energy_score, variogram_score, mae, rmse
+
+# # Optionnel : définir ce qui est exporté lors d'un "from src import *"
+# __all__ = [
+#     'get_client',
+#     'crps',
+#     'energy_score',
+#     'variogram_score',
+#     'mae',
+#     'rmse'
+# ]
+>>>>>>> 3213e6dd3c3f88f36cd42fb561f6764bedb1235a
